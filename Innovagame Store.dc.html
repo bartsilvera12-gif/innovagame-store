@@ -51,6 +51,10 @@
   @keyframes igShadow { 0%,100% { transform:scaleX(1); opacity:.9; } 50% { transform:scaleX(.86); opacity:.6; } }
   @keyframes igWordIn { from { opacity:0; transform:translate(-50%,40%); } to { opacity:1; transform:translate(-50%,0); } }
   @keyframes igProdOut { to { opacity:0; transform:scale(1.04); } }
+  /* Cambio de vista cuadrícula/lista: dos nombres iguales para que la animación se repita en cada cambio. */
+  @keyframes igVistaA { from { opacity:0; transform:scale(.94); } to { opacity:1; transform:none; } }
+  @keyframes igVistaB { from { opacity:0; transform:scale(.94); } to { opacity:1; transform:none; } }
+  @media (prefers-reduced-motion: reduce) { .ig-card { animation:none !important; } }
   @keyframes igProdIn { from { opacity:0; transform:scale(1.1); } to { opacity:1; transform:none; } }
   @keyframes igSheen { from { background-position:130% 0; } to { background-position:-30% 0; } }
   @keyframes igFold { 0% { opacity:0; transform:rotateX(-92deg); filter:brightness(.5); } 100% { opacity:1; transform:none; filter:none; } }
@@ -680,6 +684,10 @@
     <h1 style="margin:0;font-size:clamp(24px,2.8vw,34px);font-weight:600;letter-spacing:-.03em">{{ cat }}</h1>
     <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
       <span style="font:400 12px/1 'Bw Modelica SS01','Bw Modelica',Helvetica,Arial,sans-serif;color:#6E6B66">{{ resultCount }} productos</span>
+      <div role="group" aria-label="Vista de productos" style="display:flex;align-items:center;gap:2px">
+        <button type="button" onClick="{{ vistaGrid }}" aria-label="Ver en cuadrícula" aria-pressed="{{ vistaGridOn }}" title="Cuadrícula" style="width:38px;height:38px;display:flex;align-items:center;justify-content:center;border:0;background:transparent;color:{{ vistaGridFg }};cursor:pointer;transition:color .2s" style-hover="color:#FF0009"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="7.5" height="7.5" rx="1"></rect><rect x="13.5" y="3" width="7.5" height="7.5" rx="1"></rect><rect x="3" y="13.5" width="7.5" height="7.5" rx="1"></rect><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1"></rect></svg></button>
+        <button type="button" onClick="{{ vistaLista }}" aria-label="Ver en lista" aria-pressed="{{ vistaListaOn }}" title="Lista" style="width:38px;height:38px;display:flex;align-items:center;justify-content:center;border:0;background:transparent;color:{{ vistaListaFg }};cursor:pointer;transition:color .2s" style-hover="color:#FF0009"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="4.5" cy="6" r="1.3" fill="currentColor" stroke="none"></circle><circle cx="4.5" cy="12" r="1.3" fill="currentColor" stroke="none"></circle><circle cx="4.5" cy="18" r="1.3" fill="currentColor" stroke="none"></circle><path d="M9 6h11M9 12h11M9 18h11"></path></svg></button>
+      </div>
       <div data-dd style="position:relative;min-width:180px">
           <button type="button" onClick="{{ ddSort.toggle }}" aria-haspopup="listbox" aria-expanded="{{ ddSort.open }}" style="width:100%;height:38px;display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid {{ ddSort.bd }};padding:0 12px;font-size:13.5px;font-family:inherit;background:#FAF9F7;color:#000000;cursor:pointer;text-align:left;outline:none;transition:border-color .15s" style-hover="border-color:#000000"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ ddSort.label }}</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6E6B66" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto;transition:transform .2s;transform:{{ ddSort.rot }}"><path d="M6 9l6 6 6-6"></path></svg></button>
           <sc-if value="{{ ddSort.open }}">
@@ -784,10 +792,10 @@
           </sc-for>
         </div>
       </sc-if>
-      <div style="display:grid;grid-template-columns:{{ catResCols }};gap:0;border-top:1px solid #EFEDE9;border-left:1px solid #EFEDE9">
+      <div style="display:grid;grid-template-columns:{{ resCols }};gap:0;border-top:1px solid #EFEDE9;border-left:1px solid #EFEDE9;opacity:{{ resOp }};transition:opacity .2s ease">
         <sc-for list="{{ results }}" as="p" hint-placeholder-count="9">
-          <div class="ig-card" onMouseEnter="{{ cardEnter }}" onMouseLeave="{{ cardLeave }}" style="border-right:1px solid #EFEDE9;border-bottom:1px solid #EFEDE9;padding:24px 20px 20px;display:flex;flex-direction:column;transition:background .25s" style-hover="background:#FAF9F7">
-            <div onClick="{{ p.onOpen }}" style="position:relative;cursor:pointer;aspect-ratio:1;display:flex;align-items:center;justify-content:center;overflow:hidden">
+          <div class="ig-card" onMouseEnter="{{ cardEnter }}" onMouseLeave="{{ cardLeave }}" style="border-right:1px solid #EFEDE9;border-bottom:1px solid #EFEDE9;padding:24px 20px 20px;display:flex;flex-direction:{{ resDir }};align-items:{{ resAlign }};gap:{{ resGap }};transition:background .25s;animation:{{ resAnim }}" style-hover="background:#FAF9F7">
+            <div onClick="{{ p.onOpen }}" style="position:relative;cursor:pointer;aspect-ratio:1;width:{{ resImgW }};flex:{{ resImgFlex }};display:flex;align-items:center;justify-content:center;overflow:hidden">
               <img src="{{ p.img }}" alt="{{ p.name }}" loading="lazy" style="max-width:100%;max-height:100%;object-fit:contain;transition:transform .45s cubic-bezier(.22,1,.36,1)" style-hover="transform:scale(1.04)">
               <button class="ig-qv" onClick="{{ p.onQuick }}" aria-label="Vista previa" title="Vista previa" style="position:absolute;right:0;top:0;z-index:3;display:flex;align-items:center;gap:6px;height:32px;padding:0 11px;border:0;border-radius:6px;background:#000000;color:#fff;font-size:12px;font-weight:500;cursor:pointer" style-hover="background:#FF0009"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg><span class="ig-qv-t">Vista previa</span></button>
               <sc-if value="{{ p.offer }}">
@@ -799,10 +807,12 @@
                 <button onClick="{{ p.onFav }}" style="flex:0 0 auto;border:0;background:#fff;color:#000000;padding:12px 14px;font-size:13px;cursor:pointer;transition:background .2s" style-hover="background:#F2F1EE">{{ p.favIcon }}</button>
               </div>
             </div>
-            <div style="font:500 9.5px/1 'Bw Modelica SS01','Bw Modelica',Helvetica,Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#9B978F;margin-top:20px">{{ p.brand }}</div>
+            <div style="flex:1;min-width:0">
+            <div style="font:500 9.5px/1 'Bw Modelica SS01','Bw Modelica',Helvetica,Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#9B978F;margin-top:{{ resBrandMt }}">{{ p.brand }}</div>
             <div onClick="{{ p.onOpen }}" style="font-size:14px;font-weight:500;line-height:1.35;margin-top:8px;cursor:pointer;min-height:3.9em;overflow-wrap:anywhere">{{ p.name }}</div>
             <div style="font-size:17px;font-weight:600;letter-spacing:-.02em;margin-top:6px">{{ p.priceF }}</div>
             <div style="font:400 10.5px/1 'Bw Modelica SS01','Bw Modelica',Helvetica,Arial,sans-serif;color:#6E6B66;margin-top:8px">{{ p.stockLabel }}</div>
+            </div>
           </div>
         </sc-for>
       </div>
@@ -1804,7 +1814,7 @@ class Component extends DCLogic {
   state = {
     page:'home', selCat:'Todos', selPos:0, selAnim:true, qv:null, qvImg:0, pq:1, hi:0, ed:0, pid:7466, scene:0, acc:0, cur:0, menuOpen:false, searchOpen:false, cartOpen:false, suggestOpen:false,
     mega:null, w:1440, q:'', cat:'Todas', sub:'Todas', brand:'Todas', max:0, tipo:null, limTick:0,
-    sort:'relevancia', onlyStock:false, gal:0, items:[], favs:[], compare:[], toast:'', doc:'como-comprar',
+    sort:'relevancia', vista:'grid', vistaN:0, vistaFade:false, onlyStock:false, gal:0, items:[], favs:[], compare:[], toast:'', doc:'como-comprar',
     ck:{ nombre:'', doc:'', email:'', tel:'', dir:'', ent:'domicilio', suc:'', pago:'Efectivo', nota:'' }, ckBusy:false, ckErr:'', ckDone:null
   };
 
@@ -2198,6 +2208,7 @@ class Component extends DCLogic {
     onQuick:(e)=>{ if(e&&e.stopPropagation)e.stopPropagation(); if(e&&e.preventDefault)e.preventDefault(); this._selHover=true; this.setState({qv:p.id, qvImg:0}); } }; }
 
   componentDidMount(){
+    try { if (sessionStorage.getItem('ig_vista') === 'lista') this.setState({vista:'lista'}); } catch(e){}
     this._r = () => this.setState({w: window.innerWidth});
     window.addEventListener('resize', this._r);
     this.setState({w: window.innerWidth});
@@ -2570,6 +2581,21 @@ class Component extends DCLogic {
       gridCols: s.w>=1020 ? 'repeat(4,minmax(0,1fr))' : 'repeat(2,minmax(0,1fr))',
       // Catálogo y página de marca: 4 por fila en computadora (3 en pantallas medianas, 2 en el celular).
       catResCols: s.w>=900 ? 'repeat(4,minmax(0,1fr))' : s.w>=600 ? 'repeat(3,minmax(0,1fr))' : 'repeat(2,minmax(0,1fr))',
+      // Vista cuadrícula / lista del catálogo: se desvanece, cambia y reaparece con un acercamiento.
+      ...(()=>{ const lista = s.vista==='lista', fila = lista && s.w>=600;
+        const cambiar = (v)=>()=>{ if (this.state.vista===v || this.state.vistaFade) return;
+          try { sessionStorage.setItem('ig_vista', v); } catch(e){}
+          this.setState({vistaFade:true});
+          clearTimeout(this._vistaT); this._vistaT = setTimeout(()=>this.setState(st=>({vista:v, vistaN:st.vistaN+1, vistaFade:false})), 200); };
+        return { vistaGrid:cambiar('grid'), vistaLista:cambiar('lista'),
+          vistaGridOn: lista ? 'false' : 'true', vistaListaOn: lista ? 'true' : 'false',
+          vistaGridFg: lista ? '#B5B1AA' : '#FF0009', vistaListaFg: lista ? '#FF0009' : '#B5B1AA',
+          resCols: lista ? 'minmax(0,1fr)' : (s.w>=900 ? 'repeat(4,minmax(0,1fr))' : s.w>=600 ? 'repeat(3,minmax(0,1fr))' : 'repeat(2,minmax(0,1fr))'),
+          resOp: s.vistaFade ? 0 : 1,
+          resAnim: s.vistaN ? ((s.vistaN%2 ? 'igVistaA' : 'igVistaB') + ' .45s cubic-bezier(.22,1,.36,1) both') : 'none',
+          resDir: fila ? 'row' : 'column', resAlign: fila ? 'center' : 'stretch', resGap: fila ? '28px' : '0',
+          resImgW: fila ? (s.w>=900 ? '240px' : '180px') : 'auto', resImgFlex: fila ? '0 0 auto' : '0 1 auto',
+          resBrandMt: fila ? '0' : '20px' }; })(),
       curated: this.deco(all.find(p=>p.id===this.CURATED[s.cur]) || all[0]),
       curatedThumbs: this.CURATED.map((id,i)=>{ const cp = all.find(p=>p.id===id) || all[0];
         return { img:cp.img, ring: i===s.cur ? '#000000' : '#E4E2DD', op: i===s.cur ? 1 : 0.62,
