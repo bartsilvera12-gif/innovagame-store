@@ -8,11 +8,11 @@ Prototipo de la tienda online de Innovagame (Asunción, Paraguay).
 - `catalogo/fotos/`: fotos de cada producto.
 - `brand/`: logos e imágenes de marca.
 
-## Integración con el ERP (innovagames.neura.com.py)
+## Integración con el ERP (innovagame.neura.com.py)
 
 La tienda toma todo del ERP de Innovagames (`window.IG_ERP` en el `<head>`):
 
-- **Catálogo:** `<script src="https://innovagames.neura.com.py/api/publico/tienda/catalogo?js=1">` define `window.IG_CATALOG` con los productos marcados *En la tienda web* en Inventario (precio, stock, fotos). Si el ERP no responde, se carga el catálogo guardado `catalogo/catalogo.js`.
+- **Catálogo:** `<script src="https://innovagame.neura.com.py/api/publico/tienda/catalogo?js=1">` define `window.IG_CATALOG` con los productos marcados *En la tienda web* en Inventario (precio, stock, fotos). Si el ERP no responde, se carga el catálogo guardado `catalogo/catalogo.js`.
 - **Listas de bodas:** `window.IG_BODAS_URL` = `/api/publico/tienda/bodas` (se arman en el ERP › Tienda web).
 - **Pedidos:** el checkout hace `POST /api/publico/tienda/pedido` y el pedido entra al ERP como presupuesto (origen web). Sin ERP, el checkout manda el pedido por WhatsApp.
 

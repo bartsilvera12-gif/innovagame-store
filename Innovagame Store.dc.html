@@ -12,10 +12,10 @@
 <script>
   // ERP de Innovagames: de ahí salen el catálogo (precios, stock, fotos), las listas de bodas
   // y adonde van los pedidos. Si el ERP no responde, la tienda usa el catálogo guardado.
-  window.IG_ERP = 'https://innovagames.neura.com.py';
+  window.IG_ERP = 'https://innovagame.neura.com.py';
   window.IG_BODAS_URL = window.IG_ERP + '/api/publico/tienda/bodas';
 </script>
-<script src="https://innovagames.neura.com.py/api/publico/tienda/catalogo?js=1"></script>
+<script src="https://innovagame.neura.com.py/api/publico/tienda/catalogo?js=1"></script>
 <script>
   if (!window.IG_CATALOG_ERP || !Array.isArray(window.IG_CATALOG) || !window.IG_CATALOG.length) {
     window.IG_CATALOG_ERP = false;
