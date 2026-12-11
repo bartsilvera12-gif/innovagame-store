@@ -1,0 +1,34 @@
+# Tienda Innovagame en el hosting (Apache / cPanel). En Vercel no se usa: allá manda vercel.json.
+# Al publicar en cPanel, "Innovagame Store.dc.html" se copia como index.html.
+DirectoryIndex index.html
+Options -MultiViews
+RewriteEngine On
+
+# Siempre por https
+RewriteCond %{HTTPS} off
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# ── Direcciones de la página anterior (PrestaShop) → la tienda nueva ─────────────────────────
+# El número de producto es el mismo en las dos: /categoria/9705-nombre → /producto/9705
+# (la tienda completa el nombre sola). Los archivos que existen (fotos, brand/, catalogo/) no se tocan.
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# Páginas de información y secciones de la tienda anterior → portada
+RewriteRule ^(content/.*|contactenos|tiendas|novedades|mas-vendidos|ofertas|mapa.*|carrito|mi-cuenta|iniciar-sesion|busqueda)/?$ /? [L,R=301]
+# Marcas: /brand/24-arno y /brands → catálogo
+RewriteRule ^brands?(/.*)?$ /catalogo [L,R=301]
+# Producto por index.php?id_product=9705
+RewriteCond %{QUERY_STRING} (^|&)id_product=([0-9]+)
+RewriteRule ^index\.php$ /producto/%2? [L,R=301]
+# Producto dentro de una categoría: /aires-split/9705-acondicionador-…
+RewriteCond %{REQUEST_URI} !^/producto/
+RewriteRule ^[a-z0-9-]+/([0-9]+)-[^/]*$ /producto/$1 [L,R=301]
+# Categorías (/13-grandes-electrodomesticos, también con ?page=N) → catálogo
+RewriteRule ^(2|11|13|20|31|32|34|35|36|37|38|39|40|41|42|44|46|47|48|49|50|52|53|54|55|56|59|61|62|63|65|68|69|71|72|74|75|76|77|78|79|80|81|83|84|85|86|87|90|91|93|95|96|98|102|103|108|112|115|116|117|118|121|122|124|125|128|129|130|131|132|134|135|136|137|138|139|140|142|144|145|146|147|148|149|150|151|152|153|154|155|156|157|158|159|160|161|162|2859|2860|2861|2862|2863|2864|2865|2867|2868|2869|2870|2871|2872|2873|2874|2875|2876|2877|2878|2879|2880|2881|2882|2883|2884|2885|2886|2887|2888|2889|2890|2891|2892|2893|2894|2895|2896|2897|2898|2899|2900|2901|2902|2903|2904|2905|2906|2907|2908|2909|2910|2911|2912|2913|2914|2915|2916|2917|2918|2919|2920|2921|2922|2923|2924|2925|2926|2929|2930|2931|2932|2933|2934|2935)-[^/]*/?$ /catalogo? [L,R=301]
+# Producto sin categoría: /100-campana-midea-…
+RewriteRule ^([0-9]+)-[^/]*$ /producto/$1 [L,R=301]
+
+# ── Rutas de la tienda nueva ────────────────────────────────────────────────────────────────
+RewriteRule ^(producto/.*|catalogo/?)$ index.html [L]

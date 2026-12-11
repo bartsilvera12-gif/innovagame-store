@@ -1,6 +1,17 @@
 {
   "cleanUrls": false,
   "rewrites": [
-    { "source": "/", "destination": "/Innovagame Store.dc.html" }
+    {
+      "source": "/",
+      "destination": "/Innovagame Store.dc.html"
+    },
+    {
+      "source": "/producto/:path*",
+      "destination": "/Innovagame Store.dc.html"
+    },
+    {
+      "source": "/catalogo",
+      "destination": "/Innovagame Store.dc.html"
+    }
   ]
 }
