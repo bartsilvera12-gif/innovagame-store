@@ -2234,11 +2234,13 @@ class Component extends DCLogic {
     this._pop = (e)=>{ const st = e && e.state, id = this.productoDeUrl(); this._desdeHistorial = true;
       const listo = ()=>{ this._desdeHistorial = false; };
       if(id) this.setState({ page:'producto', pid:id, gal:0, pq:1, relPage:0, ptab:'desc', qv:null, menuOpen:false, searchOpen:false, mega:null }, listo);
+      else if(this.categoriaDeUrl()){ const c = this.categoriaDeUrl(); this.setState({ page:'catalogo', cat:c.cat, sub:c.sub, tipo:null, cap:null, menuOpen:false, mega:null }, listo); }
       else if(location.pathname.indexOf('/catalogo')===0) this.setState(Object.assign({ page:'catalogo', menuOpen:false, mega:null }, st && st.ig ? { cat:st.cat, sub:st.sub } : {}), listo);
       else this.setState({ page: st && st.ig && st.page!=='producto' && st.page!=='catalogo' ? st.page : 'home', menuOpen:false, mega:null }, listo); };
     window.addEventListener('popstate', this._pop);
     if(dl){ this.setState({ page:'producto', pid:dl, gal:0, pq:1, relPage:0, ptab:'desc' }); }
-    else if(location.pathname.indexOf('/catalogo')===0){ this.setState({ page:'catalogo' }); }
+    else if(this.categoriaDeUrl()){ const c = this.categoriaDeUrl(); this.setState({ page:'catalogo', cat:c.cat, sub:c.sub }); }
+    else if(location.pathname.indexOf('/catalogo')===0 || location.pathname.indexOf('/categoria/')===0){ this.setState({ page:'catalogo' }); }
     else { this._trkKey = this.state.page + '|' + (this.state.page==='producto' ? this.state.pid : ''); this.trackPage(); this.syncUrl(); }
   }
   // Un producto importado que se unió a uno propio (ERP, receta 207) ya no está: su link lleva al propio ('alias').
@@ -2258,7 +2260,13 @@ class Component extends DCLogic {
   // direcciones viejas se redirigen a su producto). El catálogo es /catalogo; lo demás, la portada.
   slugDe(p){ return this.norm(p && (p.name || p.raw) || '').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,90) || 'producto'; }
   rutaActual(){ const s = this.state, p = s.page==='producto' ? this.DATA.find(d=>d.id===s.pid) : null;
-    return { p, ruta: p ? '/producto/' + p.id + '-' + this.slugDe(p) : s.page==='catalogo' ? '/catalogo' : '/' }; }
+    const sl = t=>this.slugDe({ name:t }), enCat = s.page==='catalogo' && s.cat && s.cat!=='Todas', enSub = enCat && s.sub && s.sub!=='Todas';
+    return { p, cat: enCat ? s.cat : null, sub: enSub ? s.sub : null,
+      ruta: p ? '/producto/' + p.id + '-' + this.slugDe(p) : enCat ? '/categoria/' + sl(s.cat) + (enSub ? '/' + sl(s.sub) : '') : s.page==='catalogo' ? '/catalogo' : '/' }; }
+  // /categoria/<categoría>[/<subcategoría>] → { cat, sub } del árbol de la tienda (null si no existe).
+  categoriaDeUrl(){ const m = location.pathname.match(/^\/categoria\/([^/]+)(?:\/([^/]+))?/); if(!m) return null;
+    const sl = t=>this.slugDe({ name:t }), t = this.TREE.find(x=>sl(x[0])===m[1]); if(!t) return null;
+    const sub = m[2] ? t[1].find(n=>sl(n)===m[2]) : null; return { cat:t[0], sub: sub || 'Todas' }; }
   syncUrl(){ try { const s = this.state, r = this.rutaActual(), q = new URLSearchParams(location.search);
     q.delete('producto'); const qs = q.toString(), url = r.ruta + (qs ? '?' + qs : '') + location.hash;
     if(location.pathname + location.search + location.hash !== url){
@@ -2267,15 +2275,15 @@ class Component extends DCLogic {
     this._urlLista = true; this._desdeHistorial = false;
     // Título, descripción y dirección canónica para Google y al compartir.
     const p = r.p, base = 'Innovagame | Tecnología y electrodomésticos';
-    document.title = p ? p.name + ' | Innovagame' : s.page==='catalogo' ? 'Catálogo | Innovagame' : base;
+    document.title = p ? p.name + ' | Innovagame' : r.sub ? r.sub + ' | ' + r.cat + ' | Innovagame' : r.cat ? r.cat + ' | Innovagame' : s.page==='catalogo' ? 'Catálogo | Innovagame' : base;
     const md = document.querySelector('meta[name="description"]');
     if(md){ if(!this._descBase) this._descBase = md.getAttribute('content');
-      md.setAttribute('content', p ? (p.name + (p.brand ? ' de ' + p.brand : '') + (p.price ? ' a ' + this.fmt(p.price) : '') + ' en Innovagame. Envío a domicilio y garantía de fábrica.') : this._descBase); }
+      md.setAttribute('content', p ? (p.name + (p.brand ? ' de ' + p.brand : '') + (p.price ? ' a ' + this.fmt(p.price) : '') + ' en Innovagame. Envío a domicilio y garantía de fábrica.') : r.cat ? ((r.sub || r.cat) + ' en Innovagame: precios y stock al día, envío a domicilio y garantía de fábrica.') : this._descBase); }
     let cn = document.querySelector('link[rel="canonical"]'); if(!cn){ cn = document.createElement('link'); cn.rel = 'canonical'; document.head.appendChild(cn); }
     cn.href = location.origin + r.ruta;
   } catch(e){} }
   componentDidUpdate(pp, ps){
-    { const k = this.state.page + '|' + (this.state.page==='producto' ? this.state.pid : ''); if(this._trkKey!==k){ this._trkKey = k; this.trackPage(); this.syncUrl(); } }  // el runtime no pasa el estado anterior
+    { const k = this.state.page + '|' + (this.state.page==='producto' ? this.state.pid : ''); if(this._trkKey!==k){ this._trkKey = k; this.trackPage(); } const ru = this.rutaActual().ruta; if(this._rutaUlt!==ru){ this._rutaUlt = ru; this.syncUrl(); } }  // el runtime no pasa el estado anterior
     if(this._qUlt!==this.state.q){ this._qUlt = this.state.q; this.trackSearch(false); }
     if(this._lastPage!==this.state.page){ const first=this._lastPage===undefined; this._lastPage=this.state.page; if(!first){ try{ window.scrollTo(0,0); document.documentElement.scrollTop=0; document.body.scrollTop=0; }catch(e){} } }
     this.syncLater();

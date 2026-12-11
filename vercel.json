@@ -12,6 +12,10 @@
     {
       "source": "/catalogo",
       "destination": "/Innovagame Store.dc.html"
+    },
+    {
+      "source": "/categoria/:path*",
+      "destination": "/Innovagame Store.dc.html"
     }
   ]
 }
